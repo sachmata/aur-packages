@@ -232,3 +232,21 @@ update_openfoam-com() {
   set_var pkgver "$ver" &&
     set_var _commit "$commit"
 }
+
+# --- ultraleap-hand-tracking-service ------------------------------------------
+
+# Ultraleap signs nothing and publishes no checksums, and its apt repository is
+# gone. The downloads page links the Linux .deb by version; the company is in
+# administration, so 6.2.0 is likely the last release.
+_ultraleap_downloads=https://www.ultraleap.com/downloads/leap-controller/
+
+upstream_ultraleap-hand-tracking-service() {
+  fetch "$_ultraleap_downloads" |
+    sed -nE 's/.*tracking-software-linux-x64-([0-9]+(\.[0-9]+)+)\.deb.*/\1/p' | sort -V | tail -n1
+}
+
+update_ultraleap-hand-tracking-service() {
+  # No upstream metadata to take a checksum from: a new .deb has to be
+  # downloaded, reviewed and pinned by hand (trust on first use)
+  die "ultraleap-hand-tracking-service $1: upstream publishes no checksums; download the .deb, review it, and pin its sha256 in PKGBUILD by hand"
+}

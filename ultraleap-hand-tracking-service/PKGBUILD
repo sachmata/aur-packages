@@ -1,0 +1,91 @@
+# Originally: Ultraleap <info@ultraleap.com>
+# Maintainer: Sam Bilbow <samuel.bilbow@icloud.com>
+pkgname=ultraleap-hand-tracking-service
+pkgver=6.2.0
+pkgrel=1
+pkgdesc="Ultraleap Hand Tracking service and SDK for development."
+arch=('x86_64')
+url="https://www.ultraleap.com/"
+license=('LicenseRef-Ultraleap')
+groups=('ultraleap-hand-tracking')
+# From readelf NEEDED: libstdc++/libgcc_s/libatomic (gcc-libs), libudev
+# (systemd-libs). libusb is linked statically into liblibrealuvc; psmisc was
+# only for the .deb's maintainer scripts (killall).
+depends=('gcc-libs' 'glibc' 'systemd-libs')
+provides=('libLeapC.so=6-64')
+backup=('etc/ultraleap/hand_tracker_config.json')
+# Prebuilt binaries: keep them byte-identical so prepare() can check them
+# against the .deb's md5sums
+options=('!strip' '!debug')
+install="${pkgname}.install"
+
+# Ultraleap signs nothing and publishes no checksums; its apt repository
+# (repo.ultraleap.com) is gone, and this .deb is the last Linux release, linked
+# from https://www.ultraleap.com/downloads/leap-controller/ (Ultraleap Ltd
+# entered administration in October 2026). The sha256 is pinned from the first
+# download (trust on first use); prepare() checks the payload against the
+# .deb's own md5sums.
+source=("${pkgname}-${pkgver}.deb::https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/${pkgver}/tracking-software-linux-x64-${pkgver}.deb"
+        '70-ultraleap.rules'
+        'leap.sysusers'
+        'leap.tmpfiles')
+noextract=("${pkgname}-${pkgver}.deb")
+sha256sums=('8911eee255138b8355f48066fe4d69d32b57cabd9de9722121ac631fb96d7fa5'
+            'f4d2d5e7c265590507222453426a2d409dd99e6203771ccf36afe2fcba87ec4b'
+            '5bd38cdc368feb6cd6c6d420c9400d4ba580b9bda169f7aa8de2c7de12fe9d6f'
+            '56cec3ff158dbcf9bd0a2e2d3ec91516a973c58aadb2a52486874c6862ce36d5')
+
+prepare() {
+    rm -rf deb payload
+    mkdir deb payload
+    bsdtar -xf "${pkgname}-${pkgver}.deb" -C deb
+    bsdtar -xf deb/data.tar.gz -C payload
+    bsdtar -xf deb/control.tar.gz -C deb ./md5sums
+    # Every payload file must match the .deb's manifest
+    (cd payload && md5sum --quiet --strict -c ../deb/md5sums)
+}
+
+package() {
+    cd payload
+    local lib=usr/lib/ultraleap-hand-tracking-service
+
+    install -Dm755 -t "${pkgdir}/usr/bin" usr/bin/leapd usr/bin/leapctl
+
+    # leapd finds liblibrealuvc through its RUNPATH, so no ld.so.conf.d entry
+    install -Dm755 -t "${pkgdir}/${lib}" "${lib}/libLeapC.so.6" "${lib}/liblibrealuvc.so.0.1.1"
+    ln -s liblibrealuvc.so.0.1.1 "${pkgdir}/${lib}/liblibrealuvc.so.0"
+    ln -s libLeapC.so.6 "${pkgdir}/${lib}/libLeapC.so"
+    # SDK clients link and load libLeapC from the default search path
+    ln -s "ultraleap-hand-tracking-service/libLeapC.so.6" "${pkgdir}/usr/lib/libLeapC.so.6"
+    ln -s "ultraleap-hand-tracking-service/libLeapC.so.6" "${pkgdir}/usr/lib/libLeapC.so"
+
+    # LeapCTargets.cmake derives its prefix from its own location, so it stays
+    # where upstream put it; leapsdk-config.cmake includes it by absolute path
+    install -Dm644 -t "${pkgdir}/${lib}/cmake" "${lib}"/cmake/LeapCTargets*.cmake
+    install -Dm644 -t "${pkgdir}/usr/lib/cmake/LeapSDK" usr/lib/x86_64-linux-gnu/cmake/LeapSDK/*.cmake
+    install -Dm644 -t "${pkgdir}/usr/include" usr/include/LeapC.h
+
+    # Tracking models; leapd only looks in /usr/share/ultraleap
+    install -Dm644 -t "${pkgdir}/usr/share/ultraleap" usr/share/ultraleap/*.ldat
+    install -Dm644 -t "${pkgdir}/usr/share/ultraleap/firmware" usr/share/ultraleap/firmware/*.ldat
+
+    install -Dm644 -t "${pkgdir}/etc/ultraleap" etc/ultraleap/hand_tracker_config.json
+    install -Dm644 -t "${pkgdir}/usr/lib/systemd/system" lib/systemd/system/ultraleap-hand-tracking-service.service
+    # Replaces upstream's 99-*.rules, which grant access to group plugdev
+    # (not used on Arch)
+    install -Dm644 "${srcdir}/70-ultraleap.rules" "${pkgdir}/usr/lib/udev/rules.d/70-ultraleap.rules"
+    install -Dm644 "${srcdir}/leap.sysusers" "${pkgdir}/usr/lib/sysusers.d/ultraleap-hand-tracking-service.conf"
+    install -Dm644 "${srcdir}/leap.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/ultraleap-hand-tracking-service.conf"
+
+    local doc=usr/share/doc/ultraleap-hand-tracking-service
+    install -Dm644 -t "${pkgdir}/${doc}" "${doc}/README.md"
+    install -Dm644 -t "${pkgdir}/${doc}/samples" "${doc}"/samples/*
+    install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" \
+        "${doc}/LICENSE.md" "${doc}/copyright" "${doc}/ThirdPartyNotices.md" "${lib}/LICENSE.protobuf"
+
+    # Not installed: leapc_cffi (Python bindings built for CPython 3.8 only),
+    # the lintian overrides, and usr/TrackingService (a staging copy of the
+    # default config that the .deb's postinst deletes)
+}
+
+# vim:set ts=4 sw=4 et:

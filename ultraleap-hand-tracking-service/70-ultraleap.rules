@@ -1,0 +1,8 @@
+# Ultraleap cameras: Leap Motion Controller (f182:0003), Leap Motion
+# Controller 2 (2936:1206), Stereo IR 170 (2936:1202).
+# GROUP=leap lets the system service (User=leap) open the device; uaccess
+# also gives the logged-in user direct access for running leapd by hand
+# or using the raw UVC stream.
+SUBSYSTEM=="usb", ATTRS{idVendor}=="f182", ATTRS{idProduct}=="0003", GROUP="leap", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2936", ATTRS{idProduct}=="1206", GROUP="leap", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2936", ATTRS{idProduct}=="1202", GROUP="leap", MODE="0660", TAG+="uaccess"

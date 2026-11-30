@@ -1,0 +1,27 @@
+pkgbase = ultraleap-hand-tracking-service
+	pkgdesc = Ultraleap Hand Tracking service and SDK for development.
+	pkgver = 6.2.0
+	pkgrel = 1
+	url = https://www.ultraleap.com/
+	install = ultraleap-hand-tracking-service.install
+	arch = x86_64
+	groups = ultraleap-hand-tracking
+	license = LicenseRef-Ultraleap
+	depends = gcc-libs
+	depends = glibc
+	depends = systemd-libs
+	provides = libLeapC.so=6-64
+	noextract = ultraleap-hand-tracking-service-6.2.0.deb
+	options = !strip
+	options = !debug
+	backup = etc/ultraleap/hand_tracker_config.json
+	source = ultraleap-hand-tracking-service-6.2.0.deb::https://s3.eu-west-1.amazonaws.com/downloads.ultraleap.com/software/tracking-software/6.2.0/tracking-software-linux-x64-6.2.0.deb
+	source = 70-ultraleap.rules
+	source = leap.sysusers
+	source = leap.tmpfiles
+	sha256sums = 8911eee255138b8355f48066fe4d69d32b57cabd9de9722121ac631fb96d7fa5
+	sha256sums = f4d2d5e7c265590507222453426a2d409dd99e6203771ccf36afe2fcba87ec4b
+	sha256sums = 5bd38cdc368feb6cd6c6d420c9400d4ba580b9bda169f7aa8de2c7de12fe9d6f
+	sha256sums = 56cec3ff158dbcf9bd0a2e2d3ec91516a973c58aadb2a52486874c6862ce36d5
+
+pkgname = ultraleap-hand-tracking-service
