@@ -12,7 +12,6 @@ Personal AUR package customizations, one directory per package.
 | [claude-desktop](claude-desktop/) | https://aur.archlinux.org/claude-desktop.git | `20669f6` | 2.31226.1-1 |
 | [openfoam-com](openfoam-com/) | https://aur.archlinux.org/openfoam-com.git | `cbd6f08` | v2606-1 |
 | [gpvpn](gpvpn/) | own: https://github.com/sachmata/gpvpn (not on the AUR) | — | 0.7.1-1 |
-| [ultraleap-hand-tracking-service](ultraleap-hand-tracking-service/) | https://aur.archlinux.org/ultraleap-hand-tracking-service.git | `0fd6e2a` | 5.17.1.0_a9f25232-2 |
 
 ## Checking for updates
 

@@ -1,4 +1,0 @@
-# leapd (running as leap) creates its settings, such as the EULA acceptance,
-# in /etc/ultraleap
-d /etc/ultraleap 0755 leap leap -
-d /var/log/ultraleap 0755 leap leap -

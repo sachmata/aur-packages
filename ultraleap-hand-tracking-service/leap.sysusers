@@ -1,2 +1,0 @@
-# Service user for leapd; USB access comes from the udev rule's GROUP="leap"
-u leap - "Ultraleap Hand Tracking service" - -
