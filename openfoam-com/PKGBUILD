@@ -34,25 +34,35 @@ depends=(gcc-libs glibc fftw gmp mpfr openmpi readline scotch zlib
 # CMake packages but vtk only has them as makedepends, so find_package(ParaView)
 # fails without them.
 makedepends=(git cmake flex cgal boost cli11 fast_float)
-# The release tarball bundles these submodules (the others are left out);
-# their commits are pinned by the superproject commit. The source names carry
-# no version, so makepkg's git mirrors are reused across releases.
+# The release tarball bundles these submodules (the others are left out).
+# Their commits are the ones the superproject at ${_commit} records
+# (update_openfoam-com reads them), and prepare() checks they still match.
+# Pinned in the sources too: paru's devel check (Devel in paru.conf) tracks
+# every git source without #commit= or #tag=, and would offer a rebuild,
+# shown as "latest-commit", whenever a submodule's branch moved.
+_commit_cfmesh=66409e8686f94643939656fda172f0f35ad5696c
+_commit_adios=9e4565a3ecc1c78aa4da5a6d4784de4e22067ea9
+_commit_OpenQBMM=6a6cf487fecdddff1bc3eb19eb31938af9c0d266
+_commit_visualization=49c25b463a4d9e36a616783bfe1de40ef04f841c
+_commit_external_solver=090b5a74521214664ea91bb4128c2f4ad62c761c
 _submodules=(
-  cfmesh:plugins/cfmesh
-  adios:modules/adios
-  OpenQBMM:modules/OpenQBMM
-  visualization:modules/visualization
-  external-solver:modules/external-solver
+  "cfmesh:plugins/cfmesh:${_commit_cfmesh}"
+  "adios:modules/adios:${_commit_adios}"
+  "OpenQBMM:modules/OpenQBMM:${_commit_OpenQBMM}"
+  "visualization:modules/visualization:${_commit_visualization}"
+  "external-solver:modules/external-solver:${_commit_external_solver}"
 )
+# The source names carry no version, so makepkg's git mirrors are reused
+# across releases
 source=(
   "openfoam::git+https://gitlab.com/openfoam/core/openfoam.git#commit=${_commit}"
-  "cfmesh::git+https://gitlab.com/openfoam/community/cfmesh.git"
-  "adios::git+https://gitlab.com/openfoam/modules/adiosfoam.git"
-  "OpenQBMM::git+https://github.com/OpenQBMM/OpenQBMM.git"
-  "visualization::git+https://gitlab.com/openfoam/modules/visualization.git"
-  "external-solver::git+https://gitlab.com/openfoam/modules/external-solver.git"
+  "cfmesh::git+https://gitlab.com/openfoam/community/cfmesh.git#commit=${_commit_cfmesh}"
+  "adios::git+https://gitlab.com/openfoam/modules/adiosfoam.git#commit=${_commit_adios}"
+  "OpenQBMM::git+https://github.com/OpenQBMM/OpenQBMM.git#commit=${_commit_OpenQBMM}"
+  "visualization::git+https://gitlab.com/openfoam/modules/visualization.git#commit=${_commit_visualization}"
+  "external-solver::git+https://gitlab.com/openfoam/modules/external-solver.git#commit=${_commit_external_solver}"
 )
-# The full commit pins the superproject, and through it the submodules
+# The full commits pin the superproject and the submodules
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 prepare() {
@@ -76,10 +86,15 @@ prepare() {
   fi
 
   # Check out each submodule at the commit the superproject records, from
-  # makepkg's mirror of it
-  local entry name path
+  # makepkg's mirror of it, after checking that it is the pinned one
+  local entry name path pinned recorded
   for entry in "${_submodules[@]}"; do
-    name=${entry%%:*} path=${entry#*:}
+    IFS=: read -r name path pinned <<<"$entry"
+    recorded=$(git rev-parse --verify "HEAD:${path}")
+    if [[ $recorded != "$pinned" ]]; then
+      echo "${tag} records ${path} at ${recorded}, expected ${pinned}" >&2
+      return 1
+    fi
     git submodule init -- "$path"
     git config "submodule.${name}.url" "${SRCDEST}/${name}"
     git -c protocol.file.allow=always submodule update --force -- "$path"

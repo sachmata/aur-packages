@@ -33,11 +33,11 @@ pkgbase = openfoam-com
 	depends = onetbb
 	depends = protobuf
 	source = openfoam::git+https://gitlab.com/openfoam/core/openfoam.git#commit=481094fdf34f11ed6d0d603ee59a858a0124236d
-	source = cfmesh::git+https://gitlab.com/openfoam/community/cfmesh.git
-	source = adios::git+https://gitlab.com/openfoam/modules/adiosfoam.git
-	source = OpenQBMM::git+https://github.com/OpenQBMM/OpenQBMM.git
-	source = visualization::git+https://gitlab.com/openfoam/modules/visualization.git
-	source = external-solver::git+https://gitlab.com/openfoam/modules/external-solver.git
+	source = cfmesh::git+https://gitlab.com/openfoam/community/cfmesh.git#commit=66409e8686f94643939656fda172f0f35ad5696c
+	source = adios::git+https://gitlab.com/openfoam/modules/adiosfoam.git#commit=9e4565a3ecc1c78aa4da5a6d4784de4e22067ea9
+	source = OpenQBMM::git+https://github.com/OpenQBMM/OpenQBMM.git#commit=6a6cf487fecdddff1bc3eb19eb31938af9c0d266
+	source = visualization::git+https://gitlab.com/openfoam/modules/visualization.git#commit=49c25b463a4d9e36a616783bfe1de40ef04f841c
+	source = external-solver::git+https://gitlab.com/openfoam/modules/external-solver.git#commit=090b5a74521214664ea91bb4128c2f4ad62c761c
 	sha256sums = SKIP
 	sha256sums = SKIP
 	sha256sums = SKIP

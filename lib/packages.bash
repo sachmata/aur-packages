@@ -203,9 +203,17 @@ update_gpvpn() {
 
 # Releases are tags OpenFOAM-v<api>, patch releases OpenFOAM-v<api>.<yymmdd>;
 # pkgver is the part after "OpenFOAM-". Upstream signs nothing, so PKGBUILD pins
-# the commit the tag points to (which also pins the bundled submodules), and
-# prepare() checks the tag still names it.
+# the commit the tag points to, and prepare() checks the tag still names it.
+# The bundled submodules are pinned at the commits that commit records.
 _openfoam_com_repo=https://gitlab.com/openfoam/core/openfoam.git
+# PKGBUILD variable for each bundled submodule's path
+_openfoam_com_submodules=(
+  plugins/cfmesh:_commit_cfmesh
+  modules/adios:_commit_adios
+  modules/OpenQBMM:_commit_OpenQBMM
+  modules/visualization:_commit_visualization
+  modules/external-solver:_commit_external_solver
+)
 
 upstream_openfoam-com() {
   # Only v<digits>[.<digits>] tags: not the odd underscore patch tags of
@@ -229,6 +237,25 @@ update_openfoam-com() {
   ' <<<"$refs")
   [[ $commit =~ ^[0-9a-f]{40}$ ]] || die "tag OpenFOAM-${ver} not found in ${_openfoam_com_repo}" || return
 
+  # Read the submodule commits (gitlinks) from a shallow, blobless fetch of
+  # the release commit: about 2 MB
+  local tmp gitlinks entry path var sub
+  tmp=$(mktemp -d) || return
+  if ! git init -q "$tmp" ||
+    ! git -C "$tmp" fetch -q --depth=1 --filter=blob:none "$_openfoam_com_repo" "$commit" ||
+    ! gitlinks=$(git -C "$tmp" ls-tree -r "$commit"); then
+    rm -rf "$tmp"
+    die "could not read the submodules of OpenFOAM-${ver} (${commit})" || return
+  fi
+  rm -rf "$tmp"
+
   set_var pkgver "$ver" &&
-    set_var _commit "$commit"
+    set_var _commit "$commit" || return
+  for entry in "${_openfoam_com_submodules[@]}"; do
+    path=${entry%%:*} var=${entry#*:}
+    sub=$(awk -v p="$path" '$2 == "commit" && $4 == p { print $3 }' <<<"$gitlinks")
+    [[ $sub =~ ^[0-9a-f]{40}$ ]] ||
+      die "OpenFOAM-${ver} has no submodule ${path}" || return
+    set_var "$var" "$sub" || return
+  done
 }
