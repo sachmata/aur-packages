@@ -8,7 +8,7 @@
 # search provider, ccd launcher) are installed by package() instead.
 
 pkgname=claude-desktop
-pkgver=18.19841.1
+pkgver=18.35363.2
 pkgrel=1
 pkgdesc="Official Claude AI desktop app from Anthropic — Chat, Cowork, and Claude Code"
 arch=('x86_64' 'aarch64')
@@ -115,9 +115,9 @@ sha256sums=('72d539d160c2cd14cd675eafa064e9d35b0a33bc09426444d9f9b9f5364571d1'
             '41dccc02c1aac3cda3887e2cf2f7ed088da15ad4d6b55b6dd469e0a5ed431ff7'
             'SKIP'
             'SKIP')
-sha256sums_x86_64=('e286a4897154b8703ff3ff82cba09a40cf9ec8a8097064b06a15cea9f4e24959'
+sha256sums_x86_64=('524f1235f3d5b49bcd7351569def75c5744155d81db4f1c2d05c42e94f40ea40'
                    'SKIP')
-sha256sums_aarch64=('de34b3e8dd742813d353bf847ff6eee150e479f7f08c12f8f69917c909c5521b'
+sha256sums_aarch64=('78c94bee0a4a305dccc7eaef58f746c52f2d3db9631105e335d509a6973915c9'
                     'SKIP')
 validpgpkeys=('31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE') # Anthropic Claude Code Release Signing <security@anthropic.com>
 
