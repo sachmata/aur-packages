@@ -1,0 +1,53 @@
+# Maintainer: Dario Banfi <hello@dariobanfi.com>
+
+pkgname=anthropic-cli-bin
+_pkgname=anthropic-cli
+pkgver=2.17.0
+pkgrel=1
+pkgdesc="The official CLI for the Claude API (ant)"
+arch=('x86_64' 'aarch64' 'i686' 'armv6h')
+url="https://github.com/anthropics/anthropic-cli"
+# Apache-2.0 since 2.0.0; LICENSE-MIT says the MIT License still covers
+# contributions merged before the change
+license=('Apache-2.0 AND MIT')
+provides=("$_pkgname=$pkgver")
+# extra/ant (Apache Ant) also installs /usr/bin/ant. Not provides=('ant'), which
+# would satisfy dependencies on Apache Ant.
+conflicts=("$_pkgname" 'ant')
+# Keep the binary byte-identical to the release, as checked against upstream's
+# checksums.txt
+options=('!strip' '!debug')
+
+_relurl="$url/releases/download/v$pkgver"
+
+# The tarballs carry LICENSE and LICENSE-MIT, covered by checksums.txt
+source_x86_64=("$_pkgname-$pkgver-x86_64.tar.gz::$_relurl/ant_${pkgver}_linux_amd64.tar.gz")
+source_aarch64=("$_pkgname-$pkgver-aarch64.tar.gz::$_relurl/ant_${pkgver}_linux_arm64.tar.gz")
+source_i686=("$_pkgname-$pkgver-i686.tar.gz::$_relurl/ant_${pkgver}_linux_386.tar.gz")
+source_armv6h=("$_pkgname-$pkgver-armv6h.tar.gz::$_relurl/ant_${pkgver}_linux_armv6.tar.gz")
+
+# Tarball checksums match upstream's ant_<version>_checksums.txt release asset
+# (unsigned; upstream signs nothing)
+sha256sums_x86_64=('10565b159bdca83e9d663faa1e4589255f311cfaf9afa2a4a98dd16c36d52e34')
+sha256sums_aarch64=('46af4d66cb2b9aaef32b23c17e393b6f85a8edb5d2590a08990e3cc384179116')
+sha256sums_i686=('e24ebeaed3edd40312ad54ded79fce56e19401698ed9dedd0e740f7f7936de08')
+sha256sums_armv6h=('fc9eb0985cf19ae0fba3a5cf751d05ddbe7e29c6469dd827b288e0d638670bc7')
+
+package() {
+	install -Dm755 "$srcdir/ant" "$pkgdir/usr/bin/ant"
+
+	# Completions are sourced, not executed; drop upstream's shebangs so they
+	# are not mistaken for scripts requiring bash/fish at runtime.
+	sed '1{/^#!/d}' "$srcdir/completions/ant.bash" |
+		install -Dm644 /dev/stdin "$pkgdir/usr/share/bash-completion/completions/ant"
+	sed '1{/^#!/d}' "$srcdir/completions/ant.fish" |
+		install -Dm644 /dev/stdin "$pkgdir/usr/share/fish/vendor_completions.d/ant.fish"
+	install -Dm644 "$srcdir/completions/ant.zsh" \
+		"$pkgdir/usr/share/zsh/site-functions/_ant"
+
+	install -Dm644 "$srcdir/man/man1/ant.1.gz" \
+		"$pkgdir/usr/share/man/man1/ant.1.gz"
+
+	install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" \
+		"$srcdir/LICENSE" "$srcdir/LICENSE-MIT"
+}

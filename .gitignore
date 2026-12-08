@@ -43,3 +43,6 @@ openfoam-com/adios/
 openfoam-com/OpenQBMM/
 openfoam-com/visualization/
 openfoam-com/external-solver/
+
+# anthropic-cli-bin: downloaded release tarballs
+anthropic-cli-bin/anthropic-cli-*.tar.gz

@@ -15,7 +15,7 @@ The AUR maintainer's pinned checksums are not a source of truth; several package
 
 - When upstream signs its release metadata, verify it at build time: download the metadata and its detached signature as sources (`<name>` plus `<name>.sig`), set `validpgpkeys`, vendor the key under `keys/pgp/`, and check in `prepare()` that the payload matches the signed metadata, failing the build on a mismatch. See `claude-code` (signed manifest), `claude-desktop` and `spotify` (signed apt `Release` → `Packages` → `.deb`).
 - Before trusting a new signing key, confirm its fingerprint against upstream's documentation.
-- When upstream only publishes checksums (`docker-credential-secretservice-bin`), take the pinned values from that file.
+- When upstream only publishes checksums (`docker-credential-secretservice-bin`, `anthropic-cli-bin`), take the pinned values from that file.
 - When upstream signs nothing and the source is its git repository (`openfoam-com`), pin the full commit in `_commit` (checksum `SKIP`) and check in `prepare()` that upstream's release tag still names it (force-fetch the tag from `origin`, as for own packages below): GitHub and GitLab also serve pull and merge request refs, so makepkg's mirror holds commits from forks. `update_<pkgname>` resolves the tag with `git ls-remote`. Git submodules are separate `SKIP` sources, also pinned with `#commit=` (paru's devel check would otherwise offer a "latest-commit" rebuild whenever their branch moves) at the commits the pinned superproject records, which `update_<pkgname>` reads from it and `prepare()` checks before checking them out.
 - Release metadata changes with every upstream release, so its checksum entries are `SKIP`; the signature covers it. Never run `updpkgsums` or `makepkg -g` on these packages: they replace the `SKIP` entries with fixed hashes. Use `./update-package`, which takes checksums from upstream's metadata.
 
@@ -52,7 +52,7 @@ Installing (`paru -Syu`, `paru -S`) and editing `/etc/pacman.conf` need sudo wit
 
 ## Conventions
 
-- Keep each PKGBUILD's existing indentation (tabs in `claude-code`, 2 spaces in `claude-desktop`, 4 in the others) and its maintainer header unchanged.
+- Keep each PKGBUILD's existing indentation (tabs in `claude-code` and `anthropic-cli-bin`, 2 spaces in `claude-desktop`, 4 in the others) and its maintainer header unchanged.
 - Comment non-obvious PKGBUILD choices where they are made, saying why.
 - Adding a package also means: a row in the README table (AUR URL, the AUR commit and version it was based on), `upstream_`/`update_` functions in `lib/packages.bash`, and `.gitignore` entries.
 - Commit messages:

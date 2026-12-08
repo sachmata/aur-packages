@@ -142,6 +142,29 @@ update_docker-credential-secretservice-bin() {
     set_sum sha256sums_aarch64 "$arm64"
 }
 
+# --- anthropic-cli-bin --------------------------------------------------------
+
+_anthropic_cli_repo=anthropics/anthropic-cli
+
+upstream_anthropic-cli-bin() {
+  fetch "https://api.github.com/repos/${_anthropic_cli_repo}/releases/latest" |
+    jq -er '.tag_name | ltrimstr("v")'
+}
+
+update_anthropic-cli-bin() {
+  local ver=$1 checksums entry carch goarch sum
+  # Upstream publishes ant_<version>_checksums.txt with each release, but signs
+  # nothing
+  checksums=$(fetch "https://github.com/${_anthropic_cli_repo}/releases/download/v${ver}/ant_${ver}_checksums.txt") || return
+
+  set_var pkgver "$ver" || return
+  for entry in x86_64:amd64 aarch64:arm64 i686:386 armv6h:armv6; do
+    carch=${entry%%:*} goarch=${entry#*:}
+    sum=$(awk -v f="ant_${ver}_linux_${goarch}.tar.gz" '$2 == f { print $1 }' <<<"$checksums")
+    set_sum "sha256sums_${carch}" "$sum" || return
+  done
+}
+
 # --- spotify ------------------------------------------------------------------
 
 _spotify_packages=https://repository.spotify.com/dists/testing/non-free/binary-amd64/Packages
