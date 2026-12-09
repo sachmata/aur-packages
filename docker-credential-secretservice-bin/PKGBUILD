@@ -2,7 +2,7 @@
 # Maintainer: ThePanz <thepanz@gmail.com>
 
 pkgname=docker-credential-secretservice-bin
-pkgver=0.9.13
+pkgver=0.9.14
 pkgrel=1
 pkgdesc="Store docker credentials using the D-Bus Secret Service"
 arch=('x86_64' 'aarch64')
@@ -21,8 +21,8 @@ source_aarch64=("${pkgname}-${pkgver}-aarch64::${url}/releases/download/v${pkgve
 
 # Binary checksums match upstream's checksums.txt release asset
 sha256sums=('a6c2a5fdf40879f644bdb0da9042f245e7e263237d623264aafcf2470610ad8c')
-sha256sums_x86_64=('66e48d8e318afa2cda54c2d3e51d42ee78ed06834b5b931abe4f88df640e11ae')
-sha256sums_aarch64=('3ad619667bc886e30df7d3d4d1c453cacd6b9eeda3e168749921c9c09e0013dc')
+sha256sums_x86_64=('ce98ac8f52c6c5b4c28a53923c71810e3d073834e3b38f0b553e6027581d6e64')
+sha256sums_aarch64=('80d3c2dbc117a44f0ef2647c345df73b67afc3acca39eb0576f65b7a384a91fc')
 
 package() {
     install -D -m 0755 "${srcdir}/${pkgname}-${pkgver}-${CARCH}" "${pkgdir}/usr/bin/docker-credential-secretservice"
