@@ -1,0 +1,27 @@
+pkgbase = btrustbiss
+	pkgdesc = Browser independent signing service.
+	pkgver = 3.46
+	pkgrel = 1
+	url = https://www.b-trust.bg
+	install = btrustbiss.install
+	arch = x86_64
+	license = LicenseRef-Borica
+	depends = jre17-openjdk
+	depends = sac-core
+	depends = pcsclite
+	depends = ccid
+	depends = gtk3
+	depends = libxtst
+	depends = libxxf86vm
+	depends = libgl
+	noextract = B-TrustBISS-3.46.tar
+	options = !strip
+	options = !debug
+	source = B-TrustBISS-3.46.tar::https://www.b-trust.bg/attachments/BtrustPrivateFile/24/docs/B-TrustBISS.tar
+	source = btrustbiss.sh
+	source = btrustbiss.desktop
+	sha256sums = 29d109420b65abe3dda6dde5fa59892dc99d8152cf8f260c768ad550be4ecda0
+	sha256sums = SKIP
+	sha256sums = SKIP
+
+pkgname = btrustbiss

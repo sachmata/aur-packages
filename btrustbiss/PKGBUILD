@@ -1,0 +1,72 @@
+# Maintainer: bbbb <mxk1 (at) protonmail (dot) com>
+# Maintainer: Iliya Ivanov <aur@proforge.org>
+
+pkgname=btrustbiss
+pkgver=3.46
+pkgrel=1
+pkgdesc="Browser independent signing service."
+arch=('x86_64')
+url="https://www.b-trust.bg"
+# Proprietary (Borica AD); the AUR's 'GPL' is wrong
+license=('LicenseRef-Borica')
+# - jre17-openjdk: upstream bundles a jpackage Java 17.0.2 runtime (2022), which
+#   is dropped for Arch's maintained Java 17. Not headless: BISS has a JavaFX UI
+#   and an AWT tray icon.
+# - sac-core: for IDPrime cards BISS requires Thales's PKCS#11 module at
+#   /usr/lib/libIDPrimePKCS11.so, version 10.8.2164 or newer (key generation for
+#   certificate renewal). Its embedded fallback (lib/app/p11_libs) needs OpenSSL
+#   1.0 and Boost 1.58, so it can't load on Arch and is dropped.
+# - gtk3, libxtst, libxxf86vm, libgl: needed by the JavaFX natives in the jar.
+depends=('jre17-openjdk' 'sac-core' 'pcsclite' 'ccid'
+         'gtk3' 'libxtst' 'libxxf86vm' 'libgl')
+options=('!strip' '!debug')
+install=${pkgname}.install
+# The URL is unversioned: name the cached download by version, so a new
+# upstream release fails the checksum instead of reusing a stale file.
+# Upstream signs nothing; the checksum is from upstream's published
+# Checksum-SHA256-BISS<ver>.txt (linked from ${url}/en/services/software,
+# "Linux Archive DEB" entry).
+source=("B-TrustBISS-${pkgver}.tar::https://www.b-trust.bg/attachments/BtrustPrivateFile/24/docs/B-TrustBISS.tar"
+        'btrustbiss.sh'
+        'btrustbiss.desktop')
+sha256sums=('29d109420b65abe3dda6dde5fa59892dc99d8152cf8f260c768ad550be4ecda0'
+            'SKIP'
+            'SKIP')
+noextract=("B-TrustBISS-${pkgver}.tar")
+
+prepare() {
+    cd "$srcdir"
+    rm -rf deb && mkdir deb
+    bsdtar -xf "B-TrustBISS-${pkgver}.tar" -C deb
+    cd deb
+    [[ -f btrustbiss_${pkgver}-1_amd64.deb ]] || { echo "btrustbiss_${pkgver}-1_amd64.deb not in the archive" >&2; return 1; }
+    ar x "btrustbiss_${pkgver}-1_amd64.deb"
+    bsdtar -xf data.tar.xz
+}
+
+package() {
+    local _app=opt/btrustbiss/lib/app
+    cd "$srcdir/deb"
+
+    # Only the jar and its CA certificates. Dropped from the .deb:
+    # - bin/BISS, lib/libapplauncher.so, lib/runtime: the jpackage launcher and
+    #   bundled Java runtime (replaced by btrustbiss.sh on jre17-openjdk)
+    # - lib/app/BISS.cfg: the launcher's options, now in btrustbiss.sh
+    # - lib/app/p11_libs: stale embedded PKCS#11 modules (see depends)
+    install -Dm644 "$_app/biss-${pkgver}.jar" "$pkgdir/$_app/biss-${pkgver}.jar"
+    cp -a "$_app/BTrustCA" "$pkgdir/$_app/"
+    chmod -R u=rwX,go=rX "$pkgdir/$_app/BTrustCA"
+    # BISS reads biss.app.folder=/opt/btrustbiss/lib/app (jar's linux profile),
+    # so the layout under it stays as upstream's
+
+    install -Dm755 "$srcdir/btrustbiss.sh" "$pkgdir/usr/bin/btrustbiss"
+    sed -i "s/@PKGVER@/${pkgver}/g" "$pkgdir/usr/bin/btrustbiss"
+
+    # Upstream's postinst runs xdg-desktop-menu and `sudo cp`s its .desktop into
+    # /etc/xdg/autostart; the AUR's .install also enables pcscd.service (and
+    # disables it on removal). Here: a menu entry only, started on demand; pcscd
+    # is socket-activated (systemctl enable --now pcscd.socket).
+    install -Dm644 "$srcdir/btrustbiss.desktop" "$pkgdir/usr/share/applications/btrustbiss.desktop"
+    # 520x519, not a hicolor size
+    install -Dm644 opt/btrustbiss/lib/BISS.png "$pkgdir/usr/share/pixmaps/btrustbiss.png"
+}

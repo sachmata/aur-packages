@@ -1,0 +1,23 @@
+_note() {
+    cat <<'EOF'
+==> B-Trust BISS is not started automatically: start "B-Trust BISS" from the
+    application menu (or run btrustbiss) before using a B-Trust page that needs it.
+
+==> The B-Trust page talks to BISS over https://localhost:53952. The browser must
+    trust BISS's own CA, "BISS Root localhost":
+      /opt/btrustbiss/lib/app/BTrustCA/root/biss-localhost-linux.cer
+    For Chromium-based browsers (Brave, Chrome), trusted for TLS only:
+      certutil -d sql:$HOME/.pki/nssdb -A -n "BISS Root localhost" -t "C,," \
+        -i /opt/btrustbiss/lib/app/BTrustCA/root/biss-localhost-linux.cer
+    For Firefox: Settings > Privacy & Security > Certificates > View Certificates
+      > Authorities > Import, and tick "Trust this CA to identify websites".
+    Its private key isn't in this package, but whoever holds it (B-Trust) could
+    then issue certificates your browser accepts for any site. Remove it when
+    not needed:
+      certutil -d sql:$HOME/.pki/nssdb -D -n "BISS Root localhost"
+EOF
+}
+
+post_install() {
+    _note
+}

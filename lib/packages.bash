@@ -283,6 +283,34 @@ update_openfoam-com() {
   done
 }
 
+# --- btrustbiss ---------------------------------------------------------------
+
+# Upstream signs nothing. Its software page links the archive (an unversioned
+# URL) and Checksum-SHA256-BISS<digits>.txt, which lists the archive's SHA-256.
+_btrustbiss_page=https://b-trust.bg/en/services/software
+_btrustbiss_archive=BtrustPrivateFile/24/docs/B-TrustBISS.tar
+
+upstream_btrustbiss() {
+  fetch "$_btrustbiss_page" |
+    sed -nE 's/.*Verify your download \(v\.([0-9]+(\.[0-9]+)+)\).*/\1/p' | head -n1
+}
+
+update_btrustbiss() {
+  local ver=$1 page path checksums sum
+  page=$(fetch "$_btrustbiss_page") || return
+  # PKGBUILD downloads this URL; fail if the page stopped linking it
+  grep -qF "$_btrustbiss_archive" <<<"$page" ||
+    die "${_btrustbiss_page} no longer links ${_btrustbiss_archive}: update source= by hand" || return
+  path=$(grep -oE 'BtrustPrivateFile/[0-9]+/docs/Checksum-SHA256-BISS[0-9]+\.txt' <<<"$page" | head -n1)
+  [[ $path == *"BISS${ver//./}.txt" ]] ||
+    die "the checksum file linked from ${_btrustbiss_page} is not for ${ver}: '${path}'" || return
+  checksums=$(fetch "https://www.b-trust.bg/attachments/${path}" | tr -d '\r') || return
+  sum=$(awk -v f="B-TrustBISS-${ver}.tar" '$2 == f && /\(Linux Archive DEB\)/ { print tolower($1) }' <<<"$checksums")
+
+  set_var pkgver "$ver" &&
+    set_sum sha256sums "$sum"
+}
+
 # --- sac-core -----------------------------------------------------------------
 
 # Thales doesn't publish the Linux client openly: the AUR package tracks the

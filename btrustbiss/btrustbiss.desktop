@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=B-Trust BISS
+Comment=Browser independent signing service for B-Trust qualified certificates
+Exec=btrustbiss
+Icon=btrustbiss
+Terminal=false
+Categories=Utility;Security;
