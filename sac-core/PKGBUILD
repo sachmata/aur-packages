@@ -1,0 +1,97 @@
+pkgname=sac-core
+pkgver=10.9.6885
+pkgrel=1
+pkgdesc='Thales/Gemalto SafeNet Authentication Client for eToken 5110/5300 & IDPrime (core PKCS#11 modules)'
+url='https://cpl.thalesgroup.com/access-management/security-applications/authentication-client-token-management'
+arch=(x86_64)
+depends=(
+  ccid          # runtime dep for pcsclite
+  glibc
+  openssl-3     # libcrypto.so.3 (Arch's openssl is 4.x since 2026)
+  pcsclite      # libpcsclite.so.1
+)
+makedepends=(
+  binutils      # 'ar' for deb extraction in prepare()
+  gnupg         # gpg/gpgv for the signature check in prepare()
+)
+optdepends=('sac-core-legacy: Support for eToken 32K/64K (CardOS 4.2)')
+license=(LicenseRef-Thales)
+# Prebuilt upstream libraries: keep them byte-identical to the signed .deb
+options=(!strip !debug)
+backup=(etc/eToken.conf etc/eToken.common.conf)
+# Thales doesn't publish the Linux client openly; certificate authorities mirror
+# it (currently GlobalSign; update_sac-core takes the URL the AUR uses). The zip
+# itself is unsigned, so its checksum only pins the download; prepare() checks
+# Thales's PGP signature on the .deb inside.
+source=("SAC-Linux-${pkgver}.zip::https://www.globalsign.com/en/safenet-drivers/USB/10.9/GlobalSign-SAC-Linux-Ubuntu-24.04.4-v10.9.zip")
+sha256sums=('c076c2ecb3842478e431ba81e1688f8c6386d7a374780c055047d2c9930cf428')
+# Thales DIS <nobody@supportportal.thalesgroup.com>, vendored under keys/pgp/.
+# The same key signed the SAC 10.7-10.9 releases mirrored by id.ee, DigiCert and
+# GlobalSign, and is on keyserver.ubuntu.com since 2021.
+_validpgpkey=B37EBA84D2EB0C786F91EEF77F8AA801285DEE57
+
+_err() {
+  printf '\e[1;31mError:\e[m %s\n' "$*" >&2
+}
+
+prepare() {
+  # work around .zip containing directories set to 0555
+  find . -type d -exec chmod u+w {} +
+
+  # The core ("withoutUI") build: the PKCS#11 modules only. The "Standard"
+  # build adds the GTK SACTools/SACMonitor GUI and an autostart entry, which
+  # nothing here needs. Located by pattern: the zip's directory names carry the
+  # Ubuntu release and the .deb name a document number that change per release.
+  local _deb _asc
+  _deb=$(find . -path '*withoutUI*' -name "*safenetauthenticationclient-core_${pkgver}_amd64.deb" -print -quit)
+  # Next to the .deb: some mirrors ship one per Ubuntu release
+  _asc="${_deb%/*}/safenetauthenticationclient-core_${pkgver}_amd64.deb.asc"
+  [[ -n $_deb && -f $_asc ]] || { _err "core .deb or its signature not found in the zip"; return 1; }
+
+  # makepkg only verifies top-level sources, so check the nested signature here
+  # against the vendored key (no need to import it into the user's keyring)
+  if (( ! SKIPPGPCHECK )); then
+    echo "Verifying PGP signature of '${_deb##*/}'..."
+    gpg --dearmor < "$startdir/keys/pgp/${_validpgpkey}.asc" > thales.gpg
+    local _out
+    if ! _out=$(gpgv --status-fd=1 --keyring "$srcdir/thales.gpg" "$_asc" "$_deb" 2>&1); then
+      _err "PGP signature verification failed"
+      echo "$_out" | grep -v "^\\[GNUPG:\\]"
+      return 1
+    elif ! grep -qs "^\\[GNUPG:\\] VALIDSIG ${_validpgpkey} " <<< "$_out"; then
+      _err "PGP signature was not made by Thales"
+      echo "$_out" | grep -v "^\\[GNUPG:\\]"
+      return 1
+    fi
+  fi
+
+  rm -rf deb && mkdir deb
+  (cd deb && ar x "$srcdir/$_deb" && bsdtar -xf data.tar.*)
+}
+
+package() {
+  cd deb
+
+  cp -a etc usr "$pkgdir"/
+  # The .deb's library symlinks plus the soname links its ldconfig trigger
+  # would create (e.g. libIDPrimePKCS11.so.10)
+  ldconfig -N -r "$pkgdir"
+
+  # Legacy name for the eToken module, associated with the old Aladdin eToken:
+  # use sac-core-legacy for that
+  rm "$pkgdir"/usr/lib/libeTPkcs11.so "$pkgdir"/usr/lib/pkcs11/libeTPkcs11.so
+
+  # SACSrv is only needed for contactless IDPrime PIV cards (user guide, "PIV
+  # Contact and Contactless Mode"). The .deb's postinst enables and starts it;
+  # here it's shipped disabled: systemctl enable --now SACSrv if you need it.
+  install -Dm644 lib/systemd/system/SACSrv.service \
+                 "$pkgdir"/usr/lib/systemd/system/SACSrv.service
+
+  install -Dm644 usr/share/doc/safenetauthenticationclient-core/copyright \
+                 "$pkgdir"/usr/share/licenses/$pkgname/copyright
+  rm -r "$pkgdir"/usr/share/doc/safenetauthenticationclient-core
+  install -Dm644 "$srcdir"/"$(cd "$srcdir" && find . -path '*withoutUI*' -name '*User Guide*.pdf' -print -quit)" \
+                 "$pkgdir"/usr/share/doc/$pkgname/SAC_${pkgver%.*}_Linux_User_Guide.pdf
+}
+
+# vim: ts=2:sw=2:et:

@@ -13,6 +13,7 @@ Personal AUR package customizations, one directory per package.
 | [anthropic-cli-bin](anthropic-cli-bin/) | https://aur.archlinux.org/anthropic-cli-bin.git | `a7a89fb` | 1.42.0-1 |
 | [openfoam-com](openfoam-com/) | https://aur.archlinux.org/openfoam-com.git | `cbd6f08` | v2606-1 |
 | [gpvpn](gpvpn/) | own: https://github.com/sachmata/gpvpn (not on the AUR) | — | 0.7.1-1 |
+| [sac-core](sac-core/) | https://aur.archlinux.org/sac-core.git | `9cf0670` | 10.9.6885-1 |
 
 ## Checking for updates
 

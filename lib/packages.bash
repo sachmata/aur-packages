@@ -282,3 +282,32 @@ update_openfoam-com() {
     set_var "$var" "$sub" || return
   done
 }
+
+# --- sac-core -----------------------------------------------------------------
+
+# Thales doesn't publish the Linux client openly: the AUR package tracks the
+# certificate authorities' mirrors, and its host moves (id.ee, DigiCert,
+# GlobalSign). Its version and source URL are taken as hints only: the zip's
+# checksum is pinned from the download, and prepare() checks Thales's PGP
+# signature on the .deb inside, which is what makes a build trustworthy.
+_sac_core_aur=https://aur.archlinux.org/cgit/aur.git/plain/.SRCINFO?h=sac-core
+
+upstream_sac-core() {
+  fetch "$_sac_core_aur" | awk -F' = ' '$1 ~ /^\tpkgver$/ { print $2; exit }'
+}
+
+update_sac-core() {
+  local ver=$1 srcinfo url sum
+  srcinfo=$(fetch "$_sac_core_aur") || return
+  [[ $(awk -F' = ' '$1 ~ /^\tpkgver$/ { print $2; exit }' <<<"$srcinfo") == "$ver" ]] ||
+    die "the AUR's sac-core is not at ${ver}" || return
+  url=$(awk -F' = ' '$1 ~ /^\tsource$/ && $2 ~ /\.zip$/ { sub(/^[^:]*::/, "", $2); print $2; exit }' <<<"$srcinfo")
+  [[ $url =~ ^https://[^[:space:]\"\'\|\&]+\.zip$ ]] || die "no usable .zip source in the AUR's sac-core: '${url}'" || return
+  sum=$(fetch "$url" | sha256sum | cut -d' ' -f1) || return
+
+  set_var pkgver "$ver" || return
+  grep -qE '^source=\("SAC-Linux-\$\{pkgver\}\.zip::' PKGBUILD || die 'source=("SAC-Linux-${pkgver}.zip::... not found in PKGBUILD' || return
+  sed -i -E "s|^(source=\(\"SAC-Linux-\\\$\{pkgver\}\.zip::)[^\"]*\"|\1${url}\"|" PKGBUILD
+  grep -qF "::${url}\"" PKGBUILD || die "failed to set the source URL" || return
+  set_sum sha256sums "$sum"
+}

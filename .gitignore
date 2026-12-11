@@ -46,3 +46,6 @@ openfoam-com/external-solver/
 
 # anthropic-cli-bin: downloaded release tarballs
 anthropic-cli-bin/anthropic-cli-*.tar.gz
+
+# sac-core: downloaded zip (covered by *.zip; listed for clarity)
+sac-core/SAC-Linux-*.zip
