@@ -339,3 +339,35 @@ update_sac-core() {
   grep -qF "::${url}\"" PKGBUILD || die "failed to set the source URL" || return
   set_sum sha256sums "$sum"
 }
+
+# --- antigravity --------------------------------------------------------------
+
+# Google signs nothing and the download page links only a .tar.gz with no
+# checksum. The app's auto-updater manifest (unsigned, over HTTPS) lists the
+# current release's .deb with its SHA-512 (base64), and only the current one:
+# older versions can't be pinned from it.
+_antigravity_manifest=https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-x64-linux.yml
+
+upstream_antigravity() {
+  fetch "$_antigravity_manifest" | sed -nE 's/^version: ([0-9]+(\.[0-9]+)+)$/\1/p'
+}
+
+update_antigravity() {
+  local ver=$1 manifest url build b64 sum
+  manifest=$(fetch "$_antigravity_manifest") || return
+  [[ $(sed -n 's/^version: //p' <<<"$manifest") == "$ver" ]] ||
+    die "the update manifest is not for ${ver} (it lists only the latest release)" || return
+  # The .deb's entry: "  - url: <url>" followed by "    sha512: <base64>"
+  url=$(awk '$1 == "-" && $2 == "url:" && $3 ~ /\/Antigravity\.deb$/ { print $3; exit }' <<<"$manifest")
+  b64=$(awk '$1 == "-" && $2 == "url:" { deb = ($3 ~ /\/Antigravity\.deb$/) }
+             deb && $1 == "sha512:" { print $2; exit }' <<<"$manifest")
+  # PKGBUILD builds this URL from pkgver and _build
+  [[ $url =~ ^https://storage\.googleapis\.com/antigravity-public/antigravity-hub/${ver//./\\.}-([0-9]+)/linux-x64/Antigravity\.deb$ ]] ||
+    die "unexpected .deb URL in the update manifest: '${url}'" || return
+  build=${BASH_REMATCH[1]}
+  sum=$(base64 -d <<<"$b64" 2>/dev/null | od -An -v -tx1 | tr -d ' \n')
+
+  set_var pkgver "$ver" &&
+    set_var _build "$build" &&
+    set_sum sha512sums_x86_64 "$sum"
+}

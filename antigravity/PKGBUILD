@@ -1,0 +1,91 @@
+# Maintainer: AlphaLynx <alphalynx at alphalynx dot dev>
+
+# Repackages Google's .deb of Antigravity 2.0. The download page links only a
+# .tar.gz, for which Google publishes no checksum or signature; the app's own
+# auto-updater manifest (latest-x64-linux.yml, unsigned, served over HTTPS by
+# Google) lists the .deb with its SHA-512, which update_antigravity pins. The
+# .deb holds the same app files as the .tar.gz. There is no arm64 manifest, so
+# the package is x86_64 only.
+
+pkgname=antigravity
+pkgver=2.40.0
+pkgrel=1
+# Part of the download URL; read from the update manifest by update_antigravity
+_build=5902526466359296
+pkgdesc='Google Antigravity 2.0 multi-agent orchestration platform'
+arch=(x86_64)
+url=https://antigravity.google/product/antigravity-2
+license=(LicenseRef-Google-Antigravity)
+# Libraries the binaries link (readelf -d), plus what the .deb's Depends: adds,
+# which Electron loads at run time or runs as programs: libnotify
+# (notifications), libsecret (safeStorage), libxss, libxtst, util-linux-libs
+# (libuuid) and xdg-utils (opening links). Its Recommends: libappindicator3-1
+# is left out: Electron draws the tray icon over D-Bus (StatusNotifierItem).
+# hicolor-icon-theme owns the icon directory. namcap's "node" for the bundled
+# chrome-devtools-mcp is a false positive: the app runs those scripts with its
+# own binary (ELECTRON_RUN_AS_NODE=1, dist/nodeWrapper.js).
+depends=(alsa-lib
+         at-spi2-core
+         cairo
+         dbus
+         expat
+         glib2
+         glibc
+         gtk3
+         hicolor-icon-theme
+         libcups
+         libgcc
+         libnotify
+         libsecret
+         libx11
+         libxcb
+         libxcomposite
+         libxdamage
+         libxext
+         libxfixes
+         libxkbcommon
+         libxrandr
+         libxss
+         libxtst
+         mesa
+         nspr
+         nss
+         pango
+         systemd-libs
+         util-linux-libs
+         xdg-utils)
+options=(!strip !debug)
+source_x86_64=("Antigravity-${pkgver}-x86_64.deb::https://storage.googleapis.com/antigravity-public/antigravity-hub/${pkgver}-${_build}/linux-x64/Antigravity.deb")
+sha512sums_x86_64=('732e6f033b6650200f3d00f433746e88abc2642c2cd75b0b9dbf95016a28e1ad07cb39245e6ebba86858979131c0ce6fdbab1bcc16eeaf9c786113e9858a2934')
+
+package() {
+    # makepkg unpacks the .deb (an ar archive); data.tar.xz is the payload,
+    # control.tar.xz the maintainer scripts, handled below instead
+    tar -xf data.tar.xz -C "$pkgdir"
+
+    local _app="$pkgdir/opt/Antigravity"
+
+    # electron-updater picks its Linux updater from resources/package-type:
+    # "deb" would download Debian packages and install them with dpkg. Without
+    # the file it falls back to the AppImage updater, which disables itself
+    # outside an AppImage, as for the AUR's .tar.gz. Updates come from here.
+    rm "$_app/resources/package-type"
+
+    # postinst copies this AppArmor profile to /etc/apparmor.d/ and loads it,
+    # to exempt the app from Ubuntu 24.04+'s restriction of unprivileged user
+    # namespaces. Arch's AppArmor policy has no such restriction, so it would
+    # be needed only on a system that adds one.
+    rm "$_app/resources/apparmor-profile"
+
+    # The .deb ships chrome-sandbox 0755; postinst makes it setuid root only
+    # on kernels without unprivileged user namespaces. Arch kernels have them,
+    # so it stays 0755 (on linux-hardened, chmod 4755 it).
+
+    # postinst's /usr/bin link (via update-alternatives)
+    install -d "$pkgdir/usr/bin"
+    ln -s /opt/Antigravity/antigravity "$pkgdir/usr/bin/$pkgname"
+
+    install -d "$pkgdir/usr/share/licenses/$pkgname"
+    ln -s /opt/Antigravity/LICENSE.electron.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+    ln -s /opt/Antigravity/LICENSES.chromium.html -t "$pkgdir/usr/share/licenses/$pkgname"
+}

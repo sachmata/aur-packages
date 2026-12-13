@@ -15,6 +15,7 @@ Personal AUR package customizations, one directory per package.
 | [gpvpn](gpvpn/) | own: https://github.com/sachmata/gpvpn (not on the AUR) | — | 0.7.1-1 |
 | [btrustbiss](btrustbiss/) | https://aur.archlinux.org/btrustbiss.git | `a2d90ef` | 3.46-1 |
 | [sac-core](sac-core/) | https://aur.archlinux.org/sac-core.git | `9cf0670` | 10.9.6885-1 |
+| [antigravity](antigravity/) | https://aur.archlinux.org/antigravity.git | `25153e0` | 2.40.0-1 |
 
 ## Checking for updates
 
@@ -37,7 +38,7 @@ paru -Syu
 
 `paru -Syu` pulls this repository, builds the new version into the local repository and installs it (see [Installing with paru](#installing-with-paru)).
 
-`update-package` sets `pkgver`, resets `pkgrel` to 1, pins the new checksums from upstream's published metadata (Anthropic's signed release manifest and apt index, Spotify's signed apt index, the GitHub releases' `checksums.txt`, the commit of OpenFOAM's release tag and the submodule commits it records), regenerates `.SRCINFO` and builds the package, which verifies upstream's signatures. If an edit fails, `PKGBUILD` and `.SRCINFO` are restored.
+`update-package` sets `pkgver`, resets `pkgrel` to 1, pins the new checksums from upstream's published metadata (Anthropic's signed release manifest and apt index, Spotify's signed apt index, the GitHub releases' `checksums.txt`, Antigravity's update manifest, the commit of OpenFOAM's release tag and the submodule commits it records), regenerates `.SRCINFO` and builds the package, which verifies upstream's signatures. If an edit fails, `PKGBUILD` and `.SRCINFO` are restored.
 
 Don't use `updpkgsums` on packages with `SKIP` entries for repository metadata: it replaces them with fixed hashes that break the build once upstream publishes a new release.
 
