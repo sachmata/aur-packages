@@ -1,6 +1,6 @@
 pkgbase = anthropic-cli-bin
 	pkgdesc = The official CLI for the Claude API (ant)
-	pkgver = 2.20.0
+	pkgver = 2.21.0
 	pkgrel = 1
 	url = https://github.com/anthropics/anthropic-cli
 	arch = x86_64
@@ -8,18 +8,18 @@ pkgbase = anthropic-cli-bin
 	arch = i686
 	arch = armv6h
 	license = Apache-2.0 AND MIT
-	provides = anthropic-cli=2.20.0
+	provides = anthropic-cli=2.21.0
 	conflicts = anthropic-cli
 	conflicts = ant
 	options = !strip
 	options = !debug
-	source_x86_64 = anthropic-cli-2.20.0-x86_64.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.20.0/ant_2.20.0_linux_amd64.tar.gz
-	sha256sums_x86_64 = e494a3fb8db04591537b76888cc24a30f902e8daf51cb336f8e1156f6d9bb334
-	source_aarch64 = anthropic-cli-2.20.0-aarch64.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.20.0/ant_2.20.0_linux_arm64.tar.gz
-	sha256sums_aarch64 = 1f3715cb7bda3b3fafced9b3a82951789115899fd48869fa0bf90e8b4ddac09c
-	source_i686 = anthropic-cli-2.20.0-i686.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.20.0/ant_2.20.0_linux_386.tar.gz
-	sha256sums_i686 = ef1963959615cb30104794a461d7be31b7b69a6e4a1a5d6b87251fe974aef59a
-	source_armv6h = anthropic-cli-2.20.0-armv6h.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.20.0/ant_2.20.0_linux_armv6.tar.gz
-	sha256sums_armv6h = 481c34033fcb71a847e305911f5c6a74d3af8458333146f2cab8ad3ba1143c22
+	source_x86_64 = anthropic-cli-2.21.0-x86_64.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.21.0/ant_2.21.0_linux_amd64.tar.gz
+	sha256sums_x86_64 = e61bc2353ef96d5d6dce9451381a8a41d68f7070b3abc346b6fda38734373b58
+	source_aarch64 = anthropic-cli-2.21.0-aarch64.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.21.0/ant_2.21.0_linux_arm64.tar.gz
+	sha256sums_aarch64 = 278a3ee63aec5b8ea48f8f81931e6d49f026b23ed734086cc09c52a12d4f8002
+	source_i686 = anthropic-cli-2.21.0-i686.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.21.0/ant_2.21.0_linux_386.tar.gz
+	sha256sums_i686 = d0b96ecf2808d2a8c68555d7fa85c960196c80d030f4769a957c10c74cea9ab3
+	source_armv6h = anthropic-cli-2.21.0-armv6h.tar.gz::https://github.com/anthropics/anthropic-cli/releases/download/v2.21.0/ant_2.21.0_linux_armv6.tar.gz
+	sha256sums_armv6h = 6c903f75e00f6330fde04284707157833c4fbcf49d8eeee321e5c57bcd64e660
 
 pkgname = anthropic-cli-bin
