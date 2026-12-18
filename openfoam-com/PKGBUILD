@@ -11,46 +11,58 @@
 
 _distname=OpenFOAM
 pkgname=${_distname,,}-com
-pkgver=v2606
+pkgver=v2612
 # Commit the OpenFOAM-${pkgver} tag points to. Upstream signs neither tags nor
 # release tarballs and publishes no checksums, so the build is pinned by
 # commit, and prepare() checks that the tag still names it.
-_commit=481094fdf34f11ed6d0d603ee59a858a0124236d
+_commit=1938cc3c626c36bc6efd133634da9339e4600075
 _dist=${_distname}-${pkgver}
-pkgrel=6
+pkgrel=1
 pkgdesc="The open source CFD toolbox (www.openfoam.com)"
 arch=(x86_64)
 url="https://www.${pkgname//-/.}"
 license=(GPL-3.0-or-later)
 install="${pkgname}.install"
 # From the binaries' NEEDED entries (readelf -d). adios2 is for the adios
-# module; paraview to vtk's libraries for the ParaView reader plugins. No
+# module; paraview to vtk's libraries for the ParaView reader plugins; hdf5
+# (or hdf5-openmpi, which provides it) for the vtk-hdf binding. No
 # parmetis: OpenFOAM.com doesn't use it. kahip and metis are disabled in
 # prepare().
 depends=(gcc-libs glibc fftw gmp mpfr openmpi readline scotch zlib
-  adios2 paraview vtk qt6-base fmt freetype2 jsoncpp libglvnd onetbb protobuf) # petsc hypre
+  adios2 paraview vtk qt6-base fmt freetype2 jsoncpp libglvnd onetbb protobuf
+  hdf5) # petsc hypre
 # CGAL and the boost parts it uses are header-only. cli11 and fast_float are
 # for the ParaView reader plugins: vtk's CMake config (9.7.2) requires their
 # CMake packages but vtk only has them as makedepends, so find_package(ParaView)
 # fails without them.
 makedepends=(git cmake flex cgal boost cli11 fast_float)
-# The release tarball bundles these submodules (the others are left out).
+# The release tarball bundles these submodules (the others are left out);
+# v2612 added the three bindings. Of those, Allwmake builds only vtk-hdf:
+# pybFoam and pyOFTools are Python packages, installed as sources, as the
+# tarball has them.
 # Their commits are the ones the superproject at ${_commit} records
 # (update_openfoam-com reads them), and prepare() checks they still match.
 # Pinned in the sources too: paru's devel check (Devel in paru.conf) tracks
 # every git source without #commit= or #tag=, and would offer a rebuild,
 # shown as "latest-commit", whenever a submodule's branch moved.
-_commit_cfmesh=66409e8686f94643939656fda172f0f35ad5696c
-_commit_adios=9e4565a3ecc1c78aa4da5a6d4784de4e22067ea9
+_commit_cfmesh=98bf7bbda1842a9ee0015d2094e062d95e4bf2b4
+_commit_adios=7168f5ba8e79b54198af7704cb70f5e180ffa187
 _commit_OpenQBMM=6a6cf487fecdddff1bc3eb19eb31938af9c0d266
-_commit_visualization=49c25b463a4d9e36a616783bfe1de40ef04f841c
-_commit_external_solver=090b5a74521214664ea91bb4128c2f4ad62c761c
+_commit_visualization=0d0b35fa7f4332a82fb78de54229693f89e01301
+_commit_external_solver=9e8a4579df9fbf70d8be0b96e491389faa83753e
+_commit_pybFoam=c81a38f2673d6a6f0d365b1511ee8b332bdae716
+_commit_pyOFTools=89eaa8545572debeaeadc6e5f264959c9d02d067
+_commit_vtk_hdf=d335faf74a2dd09ec8c767013479390483e3e171
+# <source name>:<path>:<commit>
 _submodules=(
   "cfmesh:plugins/cfmesh:${_commit_cfmesh}"
   "adios:modules/adios:${_commit_adios}"
   "OpenQBMM:modules/OpenQBMM:${_commit_OpenQBMM}"
   "visualization:modules/visualization:${_commit_visualization}"
   "external-solver:modules/external-solver:${_commit_external_solver}"
+  "pybFoam:plugins/bindings/pybFoam:${_commit_pybFoam}"
+  "pyOFTools:plugins/bindings/pyOFTools:${_commit_pyOFTools}"
+  "vtk-hdf:plugins/bindings/vtk-hdf:${_commit_vtk_hdf}"
 )
 # The source names carry no version, so makepkg's git mirrors are reused
 # across releases
@@ -61,9 +73,12 @@ source=(
   "OpenQBMM::git+https://github.com/OpenQBMM/OpenQBMM.git#commit=${_commit_OpenQBMM}"
   "visualization::git+https://gitlab.com/openfoam/modules/visualization.git#commit=${_commit_visualization}"
   "external-solver::git+https://gitlab.com/openfoam/modules/external-solver.git#commit=${_commit_external_solver}"
+  "pybFoam::git+https://github.com/HenningScheufler/pybFoam.git#commit=${_commit_pybFoam}"
+  "pyOFTools::git+https://github.com/HenningScheufler/pyOFTools.git#commit=${_commit_pyOFTools}"
+  "vtk-hdf::git+https://gitlab.com/openfoam/community/bindings/vtk-hdf.git#commit=${_commit_vtk_hdf}"
 )
 # The full commits pin the superproject and the submodules
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 prepare() {
   if [ -n "$WM_PROJECT_DIR" ]; then
@@ -86,8 +101,10 @@ prepare() {
   fi
 
   # Check out each submodule at the commit the superproject records, from
-  # makepkg's mirror of it, after checking that it is the pinned one
-  local entry name path pinned recorded
+  # makepkg's mirror of it, after checking that it is the pinned one.
+  # .gitmodules names a submodule by its path (e.g. bindings/pybFoam for
+  # plugins/bindings/pybFoam), not by the source name.
+  local entry name path pinned recorded submodule
   for entry in "${_submodules[@]}"; do
     IFS=: read -r name path pinned <<<"$entry"
     recorded=$(git rev-parse --verify "HEAD:${path}")
@@ -95,8 +112,14 @@ prepare() {
       echo "${tag} records ${path} at ${recorded}, expected ${pinned}" >&2
       return 1
     fi
+    submodule=$(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' |
+      awk -v p="$path" '$2 == p { sub(/^submodule\./, "", $1); sub(/\.path$/, "", $1); print $1 }')
+    if [[ -z $submodule ]]; then
+      echo "${tag} has no submodule at ${path} in .gitmodules" >&2
+      return 1
+    fi
     git submodule init -- "$path"
-    git config "submodule.${name}.url" "${SRCDEST}/${name}"
+    git config "submodule.${submodule}.url" "${SRCDEST}/${name}"
     git -c protocol.file.allow=always submodule update --force -- "$path"
   done
 
@@ -114,7 +137,9 @@ export WM_MPLIB=SYSTEMOPENMPI
     >"${projectDir}"/etc/prefs.sh
 
   # Configure components.
-  # Use system values for adios2, boost/cgal, fftw, paraview, scotch
+  # Use system values for adios2, boost/cgal, fftw, hdf5, paraview, scotch.
+  # Without hdf5-system, vtk-hdf looks for HDF5 only in ThirdParty and is
+  # skipped ("skip vtkhdf (no HDF5)").
   # -petsc petsc-system -hypre hypre-system -mpfr mpfr-system -gmp gmp-system
   # kahip (kahipDecomp) and metis (metisDecomp, with its gklib) are only in
   # the AUR: disabled rather than building unreviewed AUR packages; scotch
@@ -129,6 +154,7 @@ export WM_MPLIB=SYSTEMOPENMPI
     -boost boost-system \
     -cgal cgal-system \
     -fftw fftw-system \
+    -hdf5 hdf5-system \
     -kahip kahip-none \
     -metis metis-none \
     -paraview system \
@@ -140,16 +166,6 @@ export WM_MPLIB=SYSTEMOPENMPI
   # x86_64 default (2 * 8192); flex's own definition is guarded by #ifndef.
   sed -i 's|^int Foam::chemkinReader::yyBufSize = YY_BUF_SIZE;|#ifndef YY_BUF_SIZE\n#define YY_BUF_SIZE 16384\n#endif\n&|' \
     "${projectDir}"/src/thermophysicalModels/reactionThermo/chemistryReaders/chemkinReader/chemkinLexer.L
-
-  # viewFactorsGen takes CGAL's headers but not its libraries; with CGAL 6
-  # the headers use GMP (through boost multiprecision), so the link fails
-  # with undefined __gmpz_* and stops the applications build. Link
-  # $(CGAL_LIBRARIES) (-lmpfr -lgmp), as foamyMesh does. Not fixed upstream
-  # as of maintenance-2606 and develop (2026-11-15).
-  sed -i 's|^    -lradiationModels$|& \\\n    $(CGAL_LIBRARIES)|' \
-    "${projectDir}"/applications/utilities/preProcessing/viewFactorsGen/Make/options
-  grep -qF '$(CGAL_LIBRARIES)' \
-    "${projectDir}"/applications/utilities/preProcessing/viewFactorsGen/Make/options
 
   # Arch's adios2-config prints `-isystem /usr/include`, which breaks GCC's
   # `#include_next <stdlib.h>` in <cstdlib>, so no adiosFoam source compiles,
@@ -164,7 +180,7 @@ export WM_MPLIB=SYSTEMOPENMPI
   # are written for Qt 5; Arch's ParaView 6 is built with Qt 6, so their
   # CMake configure fails ("Unknown CMake command qt5_wrap_cpp") and paraFoam
   # falls back to ParaView's builtin reader. Use the Qt 6 names. Not fixed
-  # upstream as of the visualization module's 49c25b4 (2026-03-18).
+  # upstream as of the visualization module's 0d0b35f (2026-12-04).
   local f
   for f in $(grep -rlE 'qt5_wrap_cpp|Qt5::' \
       "${projectDir}"/modules/visualization/src/paraview-plugins); do

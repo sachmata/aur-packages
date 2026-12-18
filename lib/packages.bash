@@ -236,6 +236,9 @@ _openfoam_com_submodules=(
   modules/OpenQBMM:_commit_OpenQBMM
   modules/visualization:_commit_visualization
   modules/external-solver:_commit_external_solver
+  plugins/bindings/pybFoam:_commit_pybFoam
+  plugins/bindings/pyOFTools:_commit_pyOFTools
+  plugins/bindings/vtk-hdf:_commit_vtk_hdf
 )
 
 upstream_openfoam-com() {

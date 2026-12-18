@@ -1,7 +1,7 @@
 pkgbase = openfoam-com
 	pkgdesc = The open source CFD toolbox (www.openfoam.com)
-	pkgver = v2606
-	pkgrel = 6
+	pkgver = v2612
+	pkgrel = 1
 	url = https://www.openfoam.com
 	install = openfoam-com.install
 	arch = x86_64
@@ -32,12 +32,19 @@ pkgbase = openfoam-com
 	depends = libglvnd
 	depends = onetbb
 	depends = protobuf
-	source = openfoam::git+https://gitlab.com/openfoam/core/openfoam.git#commit=481094fdf34f11ed6d0d603ee59a858a0124236d
-	source = cfmesh::git+https://gitlab.com/openfoam/community/cfmesh.git#commit=66409e8686f94643939656fda172f0f35ad5696c
-	source = adios::git+https://gitlab.com/openfoam/modules/adiosfoam.git#commit=9e4565a3ecc1c78aa4da5a6d4784de4e22067ea9
+	depends = hdf5
+	source = openfoam::git+https://gitlab.com/openfoam/core/openfoam.git#commit=1938cc3c626c36bc6efd133634da9339e4600075
+	source = cfmesh::git+https://gitlab.com/openfoam/community/cfmesh.git#commit=98bf7bbda1842a9ee0015d2094e062d95e4bf2b4
+	source = adios::git+https://gitlab.com/openfoam/modules/adiosfoam.git#commit=7168f5ba8e79b54198af7704cb70f5e180ffa187
 	source = OpenQBMM::git+https://github.com/OpenQBMM/OpenQBMM.git#commit=6a6cf487fecdddff1bc3eb19eb31938af9c0d266
-	source = visualization::git+https://gitlab.com/openfoam/modules/visualization.git#commit=49c25b463a4d9e36a616783bfe1de40ef04f841c
-	source = external-solver::git+https://gitlab.com/openfoam/modules/external-solver.git#commit=090b5a74521214664ea91bb4128c2f4ad62c761c
+	source = visualization::git+https://gitlab.com/openfoam/modules/visualization.git#commit=0d0b35fa7f4332a82fb78de54229693f89e01301
+	source = external-solver::git+https://gitlab.com/openfoam/modules/external-solver.git#commit=9e8a4579df9fbf70d8be0b96e491389faa83753e
+	source = pybFoam::git+https://github.com/HenningScheufler/pybFoam.git#commit=c81a38f2673d6a6f0d365b1511ee8b332bdae716
+	source = pyOFTools::git+https://github.com/HenningScheufler/pyOFTools.git#commit=89eaa8545572debeaeadc6e5f264959c9d02d067
+	source = vtk-hdf::git+https://gitlab.com/openfoam/community/bindings/vtk-hdf.git#commit=d335faf74a2dd09ec8c767013479390483e3e171
+	sha256sums = SKIP
+	sha256sums = SKIP
+	sha256sums = SKIP
 	sha256sums = SKIP
 	sha256sums = SKIP
 	sha256sums = SKIP
