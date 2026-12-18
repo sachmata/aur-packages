@@ -1,6 +1,6 @@
 pkgbase = antigravity
 	pkgdesc = Google Antigravity 2.0 multi-agent orchestration platform
-	pkgver = 2.41.1
+	pkgver = 2.41.3
 	pkgrel = 1
 	url = https://antigravity.google/product/antigravity-2
 	arch = x86_64
@@ -37,7 +37,7 @@ pkgbase = antigravity
 	depends = xdg-utils
 	options = !strip
 	options = !debug
-	source_x86_64 = Antigravity-2.41.1-x86_64.deb::https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.1-6030960702128128/linux-x64/Antigravity.deb
-	sha512sums_x86_64 = 956dc42fbfc6831aaa61ee509d7d3c5508431ba635db15e5d9adf88855a2cf3c4450771d101a2381c718e3632dc2d8780773d5dd9959331694f69de36d837851
+	source_x86_64 = Antigravity-2.41.3-x86_64.deb::https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.3-4519145484713984/linux-x64/Antigravity.deb
+	sha512sums_x86_64 = 4462cbd64620b2286fee2597f7d23a2efc6164e6a9e45ad6170bb598eac3fa7f50e0ab2bf400423c984e8ac4811e0f355a165cc805753dab61410b97ec549edf
 
 pkgname = antigravity

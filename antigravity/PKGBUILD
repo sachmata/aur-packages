@@ -8,10 +8,10 @@
 # the package is x86_64 only.
 
 pkgname=antigravity
-pkgver=2.41.1
+pkgver=2.41.3
 pkgrel=1
 # Part of the download URL; read from the update manifest by update_antigravity
-_build=6030960702128128
+_build=4519145484713984
 pkgdesc='Google Antigravity 2.0 multi-agent orchestration platform'
 arch=(x86_64)
 url=https://antigravity.google/product/antigravity-2
@@ -56,7 +56,7 @@ depends=(alsa-lib
          xdg-utils)
 options=(!strip !debug)
 source_x86_64=("Antigravity-${pkgver}-x86_64.deb::https://storage.googleapis.com/antigravity-public/antigravity-hub/${pkgver}-${_build}/linux-x64/Antigravity.deb")
-sha512sums_x86_64=('956dc42fbfc6831aaa61ee509d7d3c5508431ba635db15e5d9adf88855a2cf3c4450771d101a2381c718e3632dc2d8780773d5dd9959331694f69de36d837851')
+sha512sums_x86_64=('4462cbd64620b2286fee2597f7d23a2efc6164e6a9e45ad6170bb598eac3fa7f50e0ab2bf400423c984e8ac4811e0f355a165cc805753dab61410b97ec549edf')
 
 package() {
     # makepkg unpacks the .deb (an ar archive); data.tar.xz is the payload,
