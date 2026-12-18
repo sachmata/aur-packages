@@ -17,7 +17,7 @@ pkgver=v2612
 # commit, and prepare() checks that the tag still names it.
 _commit=1938cc3c626c36bc6efd133634da9339e4600075
 _dist=${_distname}-${pkgver}
-pkgrel=2
+pkgrel=3
 pkgdesc="The open source CFD toolbox (www.openfoam.com)"
 arch=(x86_64)
 url="https://www.${pkgname//-/.}"
@@ -209,12 +209,15 @@ export WM_MPLIB=SYSTEMOPENMPI
     grep -qF 'ParaView::pqCore' "$f"
   done
 
-  # The OpenFOAM reader includes Qt (through ParaView's headers) before
-  # OpenFOAM's, which pull in oneTBB through <execution>. Qt's `emit` macro
-  # then breaks TBB's `void emit()`. Build it with QT_NO_KEYWORDS, as
-  # ParaView itself is; neither it nor ParaView's headers use the keywords.
-  f="${projectDir}/modules/visualization/src/paraview-plugins/foamReader/plugin/reader/CMakeLists.txt"
-  printf '\ntarget_compile_definitions(${TARGET_NAME} PRIVATE QT_NO_KEYWORDS)\n' >>"$f"
+  # Both readers include Qt (through ParaView's headers) before OpenFOAM's,
+  # which pull in oneTBB through <execution>. Qt's `emit` macro then breaks
+  # TBB's `void emit()`. Build them with QT_NO_KEYWORDS, as ParaView itself
+  # is; neither they nor ParaView's headers use the keywords. The blockMesh
+  # reader needs it since v2612.
+  for f in blockMeshReader foamReader; do
+    f="${projectDir}/modules/visualization/src/paraview-plugins/${f}/plugin/reader/CMakeLists.txt"
+    printf '\ntarget_compile_definitions(${TARGET_NAME} PRIVATE QT_NO_KEYWORDS)\n' >>"$f"
+  done
 }
 
 build() {
