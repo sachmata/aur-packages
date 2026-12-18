@@ -1,7 +1,7 @@
 pkgbase = openfoam-com
 	pkgdesc = The open source CFD toolbox (www.openfoam.com)
 	pkgver = v2612
-	pkgrel = 1
+	pkgrel = 2
 	url = https://www.openfoam.com
 	install = openfoam-com.install
 	arch = x86_64
@@ -13,6 +13,7 @@ pkgbase = openfoam-com
 	makedepends = boost
 	makedepends = cli11
 	makedepends = fast_float
+	makedepends = nlohmann-json
 	depends = gcc-libs
 	depends = glibc
 	depends = fftw
@@ -32,7 +33,7 @@ pkgbase = openfoam-com
 	depends = libglvnd
 	depends = onetbb
 	depends = protobuf
-	depends = hdf5
+	optdepends = hdf5: to build the vtk-hdf plugin with Allwmake-plugins
 	source = openfoam::git+https://gitlab.com/openfoam/core/openfoam.git#commit=1938cc3c626c36bc6efd133634da9339e4600075
 	source = cfmesh::git+https://gitlab.com/openfoam/community/cfmesh.git#commit=98bf7bbda1842a9ee0015d2094e062d95e4bf2b4
 	source = adios::git+https://gitlab.com/openfoam/modules/adiosfoam.git#commit=7168f5ba8e79b54198af7704cb70f5e180ffa187

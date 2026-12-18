@@ -17,29 +17,31 @@ pkgver=v2612
 # commit, and prepare() checks that the tag still names it.
 _commit=1938cc3c626c36bc6efd133634da9339e4600075
 _dist=${_distname}-${pkgver}
-pkgrel=1
+pkgrel=2
 pkgdesc="The open source CFD toolbox (www.openfoam.com)"
 arch=(x86_64)
 url="https://www.${pkgname//-/.}"
 license=(GPL-3.0-or-later)
 install="${pkgname}.install"
 # From the binaries' NEEDED entries (readelf -d). adios2 is for the adios
-# module; paraview to vtk's libraries for the ParaView reader plugins; hdf5
-# (or hdf5-openmpi, which provides it) for the vtk-hdf binding. No
+# module; paraview to vtk's libraries for the ParaView reader plugins. No
 # parmetis: OpenFOAM.com doesn't use it. kahip and metis are disabled in
 # prepare().
 depends=(gcc-libs glibc fftw gmp mpfr openmpi readline scotch zlib
-  adios2 paraview vtk qt6-base fmt freetype2 jsoncpp libglvnd onetbb protobuf
-  hdf5) # petsc hypre
-# CGAL and the boost parts it uses are header-only. cli11 and fast_float are
-# for the ParaView reader plugins: vtk's CMake config (9.7.2) requires their
-# CMake packages but vtk only has them as makedepends, so find_package(ParaView)
-# fails without them.
-makedepends=(git cmake flex cgal boost cli11 fast_float)
+  adios2 paraview vtk qt6-base fmt freetype2 jsoncpp libglvnd onetbb protobuf) # petsc hypre
+# Allwmake builds nothing under plugins/; they are installed as sources, for
+# ./Allwmake-plugins (into the user's directories). prepare() points vtk-hdf
+# at the system hdf5 (or hdf5-openmpi, which provides it).
+optdepends=('hdf5: to build the vtk-hdf plugin with Allwmake-plugins')
+# CGAL and the boost parts it uses are header-only. cli11, fast_float and
+# nlohmann-json are for the ParaView reader plugins: vtk's CMake config
+# (9.7.2) requires their CMake packages but vtk only has them as makedepends,
+# so find_package(ParaView) fails without them (nlohmann-json since
+# ParaFoamReader links VTK::nlohmannjson, v2612).
+makedepends=(git cmake flex cgal boost cli11 fast_float nlohmann-json)
 # The release tarball bundles these submodules (the others are left out);
-# v2612 added the three bindings. Of those, Allwmake builds only vtk-hdf:
-# pybFoam and pyOFTools are Python packages, installed as sources, as the
-# tarball has them.
+# v2612 added the three bindings. Like cfmesh, they are installed as sources
+# (see optdepends).
 # Their commits are the ones the superproject at ${_commit} records
 # (update_openfoam-com reads them), and prepare() checks they still match.
 # Pinned in the sources too: paru's devel check (Devel in paru.conf) tracks
@@ -138,8 +140,8 @@ export WM_MPLIB=SYSTEMOPENMPI
 
   # Configure components.
   # Use system values for adios2, boost/cgal, fftw, hdf5, paraview, scotch.
-  # Without hdf5-system, vtk-hdf looks for HDF5 only in ThirdParty and is
-  # skipped ("skip vtkhdf (no HDF5)").
+  # Without hdf5-system, Allwmake-plugins looks for HDF5 only in ThirdParty
+  # and skips vtk-hdf ("skip vtkhdf (no HDF5)").
   # -petsc petsc-system -hypre hypre-system -mpfr mpfr-system -gmp gmp-system
   # kahip (kahipDecomp) and metis (metisDecomp, with its gklib) are only in
   # the AUR: disabled rather than building unreviewed AUR packages; scotch
