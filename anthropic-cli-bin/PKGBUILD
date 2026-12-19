@@ -2,7 +2,7 @@
 
 pkgname=anthropic-cli-bin
 _pkgname=anthropic-cli
-pkgver=2.21.0
+pkgver=2.22.0
 pkgrel=1
 pkgdesc="The official CLI for the Claude API (ant)"
 arch=('x86_64' 'aarch64' 'i686' 'armv6h')
@@ -28,10 +28,10 @@ source_armv6h=("$_pkgname-$pkgver-armv6h.tar.gz::$_relurl/ant_${pkgver}_linux_ar
 
 # Tarball checksums match upstream's ant_<version>_checksums.txt release asset
 # (unsigned; upstream signs nothing)
-sha256sums_x86_64=('e61bc2353ef96d5d6dce9451381a8a41d68f7070b3abc346b6fda38734373b58')
-sha256sums_aarch64=('278a3ee63aec5b8ea48f8f81931e6d49f026b23ed734086cc09c52a12d4f8002')
-sha256sums_i686=('d0b96ecf2808d2a8c68555d7fa85c960196c80d030f4769a957c10c74cea9ab3')
-sha256sums_armv6h=('6c903f75e00f6330fde04284707157833c4fbcf49d8eeee321e5c57bcd64e660')
+sha256sums_x86_64=('7a00bcb6e93889183791327e43d07fa81f8590ab738adfa15b2ee825d2289c1c')
+sha256sums_aarch64=('ab6065318c9ac7f85aa33521952191637dc595cca9bad250a5067478623eeb0c')
+sha256sums_i686=('4438b33dbebe22b0753ae17684b1589ebec60dad9b623d7cbe1a87547a5eaf53')
+sha256sums_armv6h=('6668b071ef67d416341f6e09a7c734f8929cdbe2495cdd3b5db1a247d406927e')
 
 package() {
 	install -Dm755 "$srcdir/ant" "$pkgdir/usr/bin/ant"
