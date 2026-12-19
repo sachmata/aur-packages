@@ -1,17 +1,23 @@
 # Maintainer: AlphaLynx <alphalynx at alphalynx dot dev>
 
-# Repackages Google's .deb of Antigravity 2.0. The download page links only a
-# .tar.gz, for which Google publishes no checksum or signature; the app's own
-# auto-updater manifest (latest-x64-linux.yml, unsigned, served over HTTPS by
-# Google) lists the .deb with its SHA-512, which update_antigravity pins. The
-# .deb holds the same app files as the .tar.gz. There is no arm64 manifest, so
-# the package is x86_64 only.
+# Repackages Google's AppImage of Antigravity 2.0. It is the only Linux build
+# Google publishes a checksum for: the app's own auto-updater manifest
+# (latest-x64-linux.yml, unsigned, served over HTTPS by Google) lists it with
+# its SHA-512, which update_antigravity pins. The download page's .tar.gz has no
+# checksum, and the .deb has had none since 2.42.0, when the manifest replaced
+# it with the AppImage (same app files in both). There is no arm64
+# manifest, so the package is x86_64 only.
+#
+# Since 2.42.0 the .deb registers a signed apt repository
+# (us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev, suite
+# antigravity-app-debian), still empty as of 2026-12-19. Once it lists
+# releases, build from it instead: a signature beats the manifest.
 
 pkgname=antigravity
-pkgver=2.41.3
+pkgver=2.42.0
 pkgrel=1
 # Part of the download URL; read from the update manifest by update_antigravity
-_build=4519145484713984
+_build=6194469217894400
 pkgdesc='Google Antigravity 2.0 multi-agent orchestration platform'
 arch=(x86_64)
 url=https://antigravity.google/product/antigravity-2
@@ -54,36 +60,59 @@ depends=(alsa-lib
          systemd-libs
          util-linux-libs
          xdg-utils)
+# unsquashfs, to unpack the AppImage without running it
+makedepends=(squashfs-tools)
 options=(!strip !debug)
-source_x86_64=("Antigravity-${pkgver}-x86_64.deb::https://storage.googleapis.com/antigravity-public/antigravity-hub/${pkgver}-${_build}/linux-x64/Antigravity.deb")
-sha512sums_x86_64=('4462cbd64620b2286fee2597f7d23a2efc6164e6a9e45ad6170bb598eac3fa7f50e0ab2bf400423c984e8ac4811e0f355a165cc805753dab61410b97ec549edf')
+source_x86_64=("Antigravity-${pkgver}-x86_64.AppImage::https://storage.googleapis.com/antigravity-public/antigravity-hub/${pkgver}-${_build}/linux-x64/Antigravity.AppImage")
+sha512sums_x86_64=('8739e8d808db710fd2273ce84a23a876e077ff7506a07fc1c7f3a14b0787aff121b184e8e17e5eccde34894bb591e1991d31513599a4cf7e1c17700c16b0da46')
+
+prepare() {
+    local _appimage="Antigravity-${pkgver}-x86_64.AppImage" _offset
+
+    # An AppImage is an ELF runtime with a squashfs image appended. The image
+    # starts where the ELF file ends, after its section header table.
+    _offset=$(LC_ALL=C readelf -h "$_appimage" | awk '
+        /Start of section headers:/ { start = $5 }
+        /Size of section headers:/ { size = $5 }
+        /Number of section headers:/ { count = $5 }
+        END { print start + size * count }')
+
+    # src/ is reused across builds
+    rm -rf app
+    unsquashfs -quiet -no-progress -offset "$_offset" -dest app "$_appimage"
+}
 
 package() {
-    # makepkg unpacks the .deb (an ar archive); data.tar.xz is the payload,
-    # control.tar.xz the maintainer scripts, handled below instead
-    tar -xf data.tar.xz -C "$pkgdir"
-
     local _app="$pkgdir/opt/Antigravity"
 
-    # electron-updater picks its Linux updater from resources/package-type:
-    # "deb" would download Debian packages and install them with dpkg. Without
-    # the file it falls back to the AppImage updater, which disables itself
-    # outside an AppImage, as for the AUR's .tar.gz. Updates come from here.
-    rm "$_app/resources/package-type"
+    install -d "$pkgdir/opt"
+    cp -a app "$_app"
 
-    # postinst copies this AppArmor profile to /etc/apparmor.d/ and loads it,
-    # to exempt the app from Ubuntu 24.04+'s restriction of unprivileged user
-    # namespaces. Arch's AppArmor policy has no such restriction, so it would
-    # be needed only on a system that adds one.
-    rm "$_app/resources/apparmor-profile"
+    # AppImage scaffolding the .deb doesn't have: the AppRun launcher, the
+    # desktop file and icon (installed below), and usr/lib with old copies of
+    # libnotify, libXss, libXtst and the appindicator libraries, which only
+    # AppRun puts on the library path; depends has the ones the app uses.
+    # Without AppRun, $APPIMAGE is unset and electron-updater disables itself.
+    # Updates come from here.
+    rm -r "$_app"/{AppRun,.DirIcon,antigravity-app.desktop,antigravity-app.png,usr}
 
-    # The .deb ships chrome-sandbox 0755; postinst makes it setuid root only
-    # on kernels without unprivileged user namespaces. Arch kernels have them,
-    # so it stays 0755 (on linux-hardened, chmod 4755 it).
+    # chrome-sandbox stays 0755: the .deb's postinst makes it setuid root only
+    # on kernels without unprivileged user namespaces. Arch kernels have them
+    # (on linux-hardened, chmod 4755 it).
 
-    # postinst's /usr/bin link (via update-alternatives)
+    # The AppImage's desktop file runs "AppRun --no-sandbox"; use the .deb's
+    # command, which keeps Chromium's sandbox on
+    install -Dm644 app/antigravity-app.desktop -t "$pkgdir/usr/share/applications"
+    sed -i -e 's|^Exec=.*|Exec=/opt/Antigravity/antigravity-app %U|' \
+        -e '/^X-AppImage-Version=/d' \
+        "$pkgdir/usr/share/applications/antigravity-app.desktop"
+    install -Dm644 app/usr/share/icons/hicolor/512x512/apps/antigravity-app.png \
+        -t "$pkgdir/usr/share/icons/hicolor/512x512/apps"
+
+    # Upstream renamed the binary to antigravity-app in 2.42.0; keep the
+    # command this package has always had
     install -d "$pkgdir/usr/bin"
-    ln -s /opt/Antigravity/antigravity "$pkgdir/usr/bin/$pkgname"
+    ln -s /opt/Antigravity/antigravity-app "$pkgdir/usr/bin/$pkgname"
 
     install -d "$pkgdir/usr/share/licenses/$pkgname"
     ln -s /opt/Antigravity/LICENSE.electron.txt -t "$pkgdir/usr/share/licenses/$pkgname"

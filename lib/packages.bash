@@ -347,8 +347,8 @@ update_sac-core() {
 
 # Google signs nothing and the download page links only a .tar.gz with no
 # checksum. The app's auto-updater manifest (unsigned, over HTTPS) lists the
-# current release's .deb with its SHA-512 (base64), and only the current one:
-# older versions can't be pinned from it.
+# current release's AppImage (its .deb before 2.42.0) with its SHA-512 (base64),
+# and only the current one: older versions can't be pinned from it.
 _antigravity_manifest=https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-x64-linux.yml
 
 upstream_antigravity() {
@@ -360,13 +360,13 @@ update_antigravity() {
   manifest=$(fetch "$_antigravity_manifest") || return
   [[ $(sed -n 's/^version: //p' <<<"$manifest") == "$ver" ]] ||
     die "the update manifest is not for ${ver} (it lists only the latest release)" || return
-  # The .deb's entry: "  - url: <url>" followed by "    sha512: <base64>"
-  url=$(awk '$1 == "-" && $2 == "url:" && $3 ~ /\/Antigravity\.deb$/ { print $3; exit }' <<<"$manifest")
-  b64=$(awk '$1 == "-" && $2 == "url:" { deb = ($3 ~ /\/Antigravity\.deb$/) }
-             deb && $1 == "sha512:" { print $2; exit }' <<<"$manifest")
+  # The AppImage's entry: "  - url: <url>" followed by "    sha512: <base64>"
+  url=$(awk '$1 == "-" && $2 == "url:" && $3 ~ /\/Antigravity\.AppImage$/ { print $3; exit }' <<<"$manifest")
+  b64=$(awk '$1 == "-" && $2 == "url:" { appimage = ($3 ~ /\/Antigravity\.AppImage$/) }
+             appimage && $1 == "sha512:" { print $2; exit }' <<<"$manifest")
   # PKGBUILD builds this URL from pkgver and _build
-  [[ $url =~ ^https://storage\.googleapis\.com/antigravity-public/antigravity-hub/${ver//./\\.}-([0-9]+)/linux-x64/Antigravity\.deb$ ]] ||
-    die "unexpected .deb URL in the update manifest: '${url}'" || return
+  [[ $url =~ ^https://storage\.googleapis\.com/antigravity-public/antigravity-hub/${ver//./\\.}-([0-9]+)/linux-x64/Antigravity\.AppImage$ ]] ||
+    die "unexpected AppImage URL in the update manifest: '${url}'" || return
   build=${BASH_REMATCH[1]}
   sum=$(base64 -d <<<"$b64" 2>/dev/null | od -An -v -tx1 | tr -d ' \n')
 
