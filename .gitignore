@@ -56,5 +56,7 @@ btrustbiss/B-TrustBISS-*.tar
 # sac-core: downloaded zip (covered by *.zip; listed for clarity)
 sac-core/SAC-Linux-*.zip
 
-# antigravity: downloaded AppImage
-antigravity/Antigravity-*.AppImage
+# antigravity: repository metadata fetched at build time
+antigravity/*-Release
+antigravity/*-Release.sig
+antigravity/*-Packages

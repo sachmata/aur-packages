@@ -345,32 +345,27 @@ update_sac-core() {
 
 # --- antigravity --------------------------------------------------------------
 
-# Google signs nothing and the download page links only a .tar.gz with no
-# checksum. The app's auto-updater manifest (unsigned, over HTTPS) lists the
-# current release's AppImage (its .deb before 2.42.0) with its SHA-512 (base64),
-# and only the current one: older versions can't be pinned from it.
-_antigravity_manifest=https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-x64-linux.yml
+# The apt repository the .deb registers; its Release file is signed with
+# Google's Artifact Registry key. The pool file names end in the .deb's MD5.
+_antigravity_dists=https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/dists/antigravity-app-debian
 
 upstream_antigravity() {
-  fetch "$_antigravity_manifest" | sed -nE 's/^version: ([0-9]+(\.[0-9]+)+)$/\1/p'
+  fetch "${_antigravity_dists}/main/binary-amd64/Packages" | apt_latest_version
 }
 
 update_antigravity() {
-  local ver=$1 manifest url build b64 sum
-  manifest=$(fetch "$_antigravity_manifest") || return
-  [[ $(sed -n 's/^version: //p' <<<"$manifest") == "$ver" ]] ||
-    die "the update manifest is not for ${ver} (it lists only the latest release)" || return
-  # The AppImage's entry: "  - url: <url>" followed by "    sha512: <base64>"
-  url=$(awk '$1 == "-" && $2 == "url:" && $3 ~ /\/Antigravity\.AppImage$/ { print $3; exit }' <<<"$manifest")
-  b64=$(awk '$1 == "-" && $2 == "url:" { appimage = ($3 ~ /\/Antigravity\.AppImage$/) }
-             appimage && $1 == "sha512:" { print $2; exit }' <<<"$manifest")
-  # PKGBUILD builds this URL from pkgver and _build
-  [[ $url =~ ^https://storage\.googleapis\.com/antigravity-public/antigravity-hub/${ver//./\\.}-([0-9]+)/linux-x64/Antigravity\.AppImage$ ]] ||
-    die "unexpected AppImage URL in the update manifest: '${url}'" || return
-  build=${BASH_REMATCH[1]}
-  sum=$(base64 -d <<<"$b64" 2>/dev/null | od -An -v -tx1 | tr -d ' \n')
+  local ver=$1 re packages filename sum
+  re=${ver//./\\.}
+  # Listed in the Packages index covered by the signed Release file; makepkg
+  # and prepare() verify that chain at build time
+  packages=$(fetch "${_antigravity_dists}/main/binary-amd64/Packages") || return
+  filename=$(apt_field "$re" Filename <<<"$packages")
+  sum=$(apt_field "$re" SHA256 <<<"$packages")
+  # PKGBUILD builds the pool path from pkgver and _debmd5
+  [[ $filename =~ ^pool/antigravity-app-debian/antigravity-app_${re}_amd64_([0-9a-f]{32})\.deb$ ]] ||
+    die "unexpected Filename for ${ver} in the Packages index: '${filename}'" || return
 
   set_var pkgver "$ver" &&
-    set_var _build "$build" &&
-    set_sum sha512sums_x86_64 "$sum"
+    set_var _debmd5 "${BASH_REMATCH[1]}" &&
+    set_sum sha256sums_x86_64 "$sum"
 }
