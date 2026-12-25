@@ -22,11 +22,11 @@
 # has arm64 packages; this package is x86_64 only for now.
 
 pkgname=antigravity
-pkgver=2.43.0
+pkgver=2.43.1
 pkgrel=1
 # The MD5 the repository appends to the .deb's file name in its pool; read
 # from the signed Packages index by update_antigravity
-_debmd5=1e0c6771fd14e8c0fbc7f490132b55e8
+_debmd5=b25cd11b019d898716ccc9c4dcc00d4d
 pkgdesc='Google Antigravity 2.0 multi-agent orchestration platform'
 arch=(x86_64)
 url=https://antigravity.google/product/antigravity-2
@@ -81,7 +81,7 @@ source_x86_64=("${_deb}::${_repo}/pool/${_suite}/antigravity-app_${pkgver}_amd64
 # Release signature and the checks in prepare() instead
 sha256sums=('SKIP'
             'SKIP')
-sha256sums_x86_64=('2fff01243fde69e7b6260ca76eef9dc7456cfe0fbe584a65b49d4aa52e3138b0'
+sha256sums_x86_64=('04eab7c12939556bfc1deb670deff1609ec2a71b9df21c02c292aa4a479495c7'
                    'SKIP')
 validpgpkeys=('35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3') # Artifact Registry Repository Signer <artifact-registry-repository-signer@google.com>
 
