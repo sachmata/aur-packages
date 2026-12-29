@@ -1,10 +1,10 @@
 # Maintainer: Martin Dimitrov <martin.dimitrov@chaos.com>
 
 pkgname=gpvpn
-pkgver=0.7.1
+pkgver=0.7.2
 pkgrel=1
 # Commit the v${pkgver} tag points to; prepare() checks the tag still matches
-_commit=989ab9d0de778e987834fa39229a800c8e669ba7
+_commit=ce9fde26aaa27632fde1b4e4cd547f2f0e04e51d
 pkgdesc="GlobalProtect VPN via stock openconnect with default-browser SAML login"
 arch=('any')  # bash, JavaScript and data files; nothing compiled
 url="https://github.com/sachmata/gpvpn"

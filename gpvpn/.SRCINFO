@@ -1,6 +1,6 @@
 pkgbase = gpvpn
 	pkgdesc = GlobalProtect VPN via stock openconnect with default-browser SAML login
-	pkgver = 0.7.1
+	pkgver = 0.7.2
 	pkgrel = 1
 	url = https://github.com/sachmata/gpvpn
 	install = gpvpn.install
@@ -21,7 +21,7 @@ pkgbase = gpvpn
 	depends = xdg-utils
 	optdepends = gnome-shell: Quick Settings toggle (extension gpvpn@sachmata.github.io)
 	optdepends = libnotify: desktop notification when a login callback fails
-	source = git+ssh://git@github.com/sachmata/gpvpn.git#commit=989ab9d0de778e987834fa39229a800c8e669ba7
+	source = git+ssh://git@github.com/sachmata/gpvpn.git#commit=ce9fde26aaa27632fde1b4e4cd547f2f0e04e51d
 	sha256sums = SKIP
 
 pkgname = gpvpn
